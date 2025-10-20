@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: cayman
+
+ollama:
+  base-url: http://localhost:11434
+  model: mistral
+  temperature: 0.1
+
+exec:
+  timeout-seconds: 30
