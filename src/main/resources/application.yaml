@@ -1,11 +1,13 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: cayman
 
 ollama:
-  base-url: http://localhost:11434
-  model: mistral
-  temperature: 0.1
+  base-url: ${OLLAMA_PROTOCOL}://${OLLAMA_DOMAIN}:${OLLAMA_PORT}
+  model: ${OLLAMA_MODEL}
+  temperature: ${OLLAMA_TEMPERATURE}
 
 exec:
-  timeout-seconds: 30
+  timeout-seconds: ${K8_EXEC_TIMEOUT_SECONDS}
