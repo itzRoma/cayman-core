@@ -14,9 +14,9 @@ public class OllamaClient {
     private final double temperature;
 
     public OllamaClient(
-            @Value("${ollama.base-url}") String baseUrl,
-            @Value("${ollama.model}") String model,
-            @Value("${ollama.temperature:0.1}") double temperature
+            @Value("${cayman.ollama.base-url}") String baseUrl,
+            @Value("${cayman.ollama.model}") String model,
+            @Value("${cayman.ollama.temperature:0.1}") double temperature
     ) {
         this.http = WebClient.builder()
                 .baseUrl(baseUrl)

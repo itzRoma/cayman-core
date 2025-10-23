@@ -15,7 +15,7 @@ public class KubectlExecutor {
 
     private final long timeoutSeconds;
 
-    public KubectlExecutor(@Value("${exec.timeout-seconds:30}") long timeoutSeconds) {
+    public KubectlExecutor(@Value("${cayman.k8s-executor.timeout-seconds:30}") long timeoutSeconds) {
         this.timeoutSeconds = timeoutSeconds;
     }
 

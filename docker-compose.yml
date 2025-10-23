@@ -59,7 +59,7 @@ services:
       - "${REDIS_PORT}:6379"
     volumes:
       - redis-data:/data
-    command: redis-server --requirepass "$${REDIS_PASSWORD}"
+    command: redis-server --requirepass "${REDIS_PASSWORD}"
     environment:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     healthcheck:
