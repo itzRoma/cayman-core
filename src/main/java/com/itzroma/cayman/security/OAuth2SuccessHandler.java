@@ -31,8 +31,9 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
         String token = jwtProvider.generateToken(email);
 
-        response.setContentType("application/json");
-        response.getWriter().write("{\"token\": \"" + token + "\"}");
-        response.getWriter().flush();
+        String redirectParam = request.getParameter("redirect_uri");
+        String safeRedirect = (redirectParam != null && redirectParam.startsWith("/")) ? redirectParam : "/";
+
+        response.sendRedirect("http://localhost:5173/oauth2/callback?token=" + token + "&redirect=" + safeRedirect);
     }
 }
