@@ -1,7 +1,8 @@
 package com.itzroma.cayman.resource;
 
+import com.itzroma.cayman.domain.request.ExecuteRequest;
+import com.itzroma.cayman.domain.response.ExecuteResponse;
 import com.itzroma.cayman.service.KubectlExecutor;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,17 +10,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-record ExecuteRequest(@NotBlank String command) {
-}
-
-record ExecuteResponse(String command, int exitCode, String stdout, String stderr) {
-}
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
 public class ExecuteResource {
-
     private final KubectlExecutor executor;
 
     @PostMapping("/execute")

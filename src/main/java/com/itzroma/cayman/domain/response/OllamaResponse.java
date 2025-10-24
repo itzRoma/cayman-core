@@ -1,4 +1,4 @@
-package com.itzroma.cayman.dto;
+package com.itzroma.cayman.domain.response;
 
 public record OllamaResponse(
         String model,

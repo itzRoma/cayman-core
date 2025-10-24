@@ -1,6 +1,6 @@
 package com.itzroma.cayman.security;
 
-import com.itzroma.cayman.entity.UserEntity;
+import com.itzroma.cayman.domain.entity.UserEntity;
 import com.itzroma.cayman.repository.UserRepository;
 import com.itzroma.cayman.service.JwtProvider;
 import jakarta.servlet.http.HttpServletRequest;

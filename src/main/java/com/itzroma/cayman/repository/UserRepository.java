@@ -1,6 +1,6 @@
 package com.itzroma.cayman.repository;
 
-import com.itzroma.cayman.entity.UserEntity;
+import com.itzroma.cayman.domain.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

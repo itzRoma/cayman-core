@@ -1,7 +1,7 @@
 package com.itzroma.cayman.service;
 
-import com.itzroma.cayman.dto.OllamaRequest;
-import com.itzroma.cayman.dto.OllamaResponse;
+import com.itzroma.cayman.domain.request.OllamaRequest;
+import com.itzroma.cayman.domain.response.OllamaResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

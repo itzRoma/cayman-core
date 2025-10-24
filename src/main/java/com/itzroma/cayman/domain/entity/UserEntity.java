@@ -1,4 +1,4 @@
-package com.itzroma.cayman.entity;
+package com.itzroma.cayman.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

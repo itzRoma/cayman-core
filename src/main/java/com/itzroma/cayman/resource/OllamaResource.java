@@ -1,21 +1,16 @@
 package com.itzroma.cayman.resource;
 
+import com.itzroma.cayman.domain.request.QueryRequest;
+import com.itzroma.cayman.domain.response.QueryResponse;
 import com.itzroma.cayman.service.OllamaClient;
 import com.itzroma.cayman.util.PromptTemplates;
 import com.itzroma.cayman.util.Safety;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-record QueryRequest(@NotBlank String question) {
-}
-
-record QueryResponse(String command, boolean requiresConfirmation) {
-}
 
 @RestController
 @RequiredArgsConstructor

@@ -1,6 +1,6 @@
 package com.itzroma.cayman.service;
 
-import com.itzroma.cayman.entity.UserEntity;
+import com.itzroma.cayman.domain.entity.UserEntity;
 import com.itzroma.cayman.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
