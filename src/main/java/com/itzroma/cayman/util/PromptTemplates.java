@@ -4,7 +4,7 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class PromptTemplates {
-    public static String kubectlOnly(String userQuery) {
+    public static String kubectlOnly(String userQuery, String clusterName) {
         return """
                 You are a Kubernetes assistant. Translate the user's request
                 into EXACTLY ONE kubectl command. Rules:
@@ -12,6 +12,7 @@ public class PromptTemplates {
                 - Output ONLY the kubectl command, on one line.
                 - No explanations, no code fences, no extra words.
                 - Prefer default namespace unless user specifies another.
+                - The active cluster is "%s". Do not include --context or --kubeconfig flags.
                 - If write/destructive (create/apply/patch/scale/delete/rollout), produce the safest obvious command.
                 - If the request lacks details, choose a reasonable default (e.g., `-n default`).
                 
@@ -27,6 +28,6 @@ public class PromptTemplates {
                 
                 User request:
                 %s
-                """.formatted(userQuery).trim();
+                """.formatted(clusterName, userQuery).trim();
     }
 }

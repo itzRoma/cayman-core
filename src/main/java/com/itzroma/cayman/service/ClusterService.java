@@ -6,7 +6,9 @@ import com.itzroma.cayman.domain.request.ClusterRequest;
 import com.itzroma.cayman.domain.response.ClusterResponse;
 import com.itzroma.cayman.repository.ClusterRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -30,5 +32,10 @@ public class ClusterService {
 
     public void deleteCluster(Long id) {
         clusterRepository.deleteById(id);
+    }
+
+    public ClusterEntity getCluster(Long id, UserEntity user) {
+        return clusterRepository.findByIdAndUser(id, user)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cluster not found"));
     }
 }
