@@ -1,5 +1,7 @@
 package com.itzroma.cayman.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itzroma.cayman.domain.entity.*;
 import com.itzroma.cayman.domain.request.*;
 import com.itzroma.cayman.domain.response.AppendMessageResponse;
@@ -10,6 +12,8 @@ import com.itzroma.cayman.repository.ChatSessionRepository;
 import com.itzroma.cayman.util.PromptTemplates;
 import com.itzroma.cayman.util.Safety;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,14 +28,18 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ChatSessionService {
+    private static final Logger log = LoggerFactory.getLogger(ChatSessionService.class);
     private static final DateTimeFormatter DEFAULT_NAME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final int PROMPT_HISTORY_LIMIT = 20;
+    private static final String DEFAULT_COMMAND = "kubectl get pods -n default";
+    private static final String DEFAULT_DESCRIPTION = "list pods in default namespace";
 
     private final ChatSessionRepository chatSessionRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final ClusterService clusterService;
     private final OllamaClient ollamaClient;
     private final KubernetesCommandExecutor commandExecutor;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public ChatSessionResponse createSession(CreateChatSessionRequest request, UserEntity user) {
@@ -86,18 +94,16 @@ public class ChatSessionService {
                 session.getCluster().getName(),
                 buildConversationHistory(history)
         );
-        String command = ollamaClient.generateKubectlCommand(prompt)
-                .replaceAll("^[\\s`]*", "")
-                .replaceAll("[\\s`]*$", "");
-        if (!command.toLowerCase().startsWith("kubectl")) {
-            command = "kubectl get pods -n default";
-        }
+        String rawSuggestion = ollamaClient.generateKubectlCommand(prompt);
+        KubectlSuggestion suggestion = parseSuggestion(rawSuggestion);
+        String command = sanitizeCommand(suggestion.command());
+        String description = sanitizeDescription(suggestion.description(), command);
         boolean requiresConfirmation = Safety.requiresConfirmation(command);
 
         ChatMessageEntity assistantMessage = new ChatMessageEntity();
         assistantMessage.setSession(session);
         assistantMessage.setSender(ChatMessageSender.ASSISTANT);
-        assistantMessage.setContent(command);
+        assistantMessage.setContent(description);
         assistantMessage.setCommand(command);
         assistantMessage.setRequiresConfirmation(requiresConfirmation);
         chatMessageRepository.save(assistantMessage);
@@ -214,9 +220,62 @@ public class ChatSessionService {
     private String formatHistoryLine(ChatMessageEntity message) {
         String role = message.getSender() == ChatMessageSender.USER ? "User" : "Assistant";
         String content = Optional.ofNullable(message.getContent()).map(String::trim).orElse("");
+        if (message.getSender() == ChatMessageSender.ASSISTANT && message.getCommand() != null) {
+            String trimmedCommand = message.getCommand().trim();
+            if (!trimmedCommand.isEmpty()) {
+                content = content.isEmpty()
+                        ? "Command suggested: %s".formatted(trimmedCommand)
+                        : "%s | Command: %s".formatted(content, trimmedCommand);
+            }
+        }
         if (content.isEmpty()) {
             content = "(no content)";
         }
         return "%s: %s".formatted(role, content);
+    }
+
+    private KubectlSuggestion parseSuggestion(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return new KubectlSuggestion("", DEFAULT_COMMAND);
+        }
+        try {
+            JsonNode node = objectMapper.readTree(raw);
+            String description = Optional.ofNullable(node.get("description")).map(JsonNode::asText).orElse("");
+            String command = Optional.ofNullable(node.get("command")).map(JsonNode::asText).orElse("");
+            return new KubectlSuggestion(description, command);
+        } catch (Exception ex) {
+            log.warn("Failed to parse Ollama response as JSON, falling back to heuristic parsing: {}", ex.getMessage());
+            String trimmed = raw.trim();
+            int newlineIdx = trimmed.indexOf('\n');
+            if (newlineIdx > -1) {
+                String desc = trimmed.substring(0, newlineIdx).trim();
+                String cmd = trimmed.substring(newlineIdx + 1).trim();
+                return new KubectlSuggestion(desc, cmd);
+            }
+            return new KubectlSuggestion("", trimmed);
+        }
+    }
+
+    private String sanitizeCommand(String rawCommand) {
+        if (rawCommand == null) {
+            return DEFAULT_COMMAND;
+        }
+        String cleaned = rawCommand
+                .replaceAll("^[\\s`]*", "")
+                .replaceAll("[\\s`]*$", "");
+        if (!cleaned.toLowerCase().startsWith("kubectl")) {
+            return DEFAULT_COMMAND;
+        }
+        return cleaned;
+    }
+
+    private String sanitizeDescription(String description, String command) {
+        if (description != null && !description.isBlank()) {
+            return description.trim();
+        }
+        return command.equals(DEFAULT_COMMAND) ? DEFAULT_DESCRIPTION : "suggested kubectl command";
+    }
+
+    private record KubectlSuggestion(String description, String command) {
     }
 }

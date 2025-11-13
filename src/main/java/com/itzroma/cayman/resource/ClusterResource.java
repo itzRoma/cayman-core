@@ -3,6 +3,7 @@ package com.itzroma.cayman.resource;
 import com.itzroma.cayman.domain.entity.UserEntity;
 import com.itzroma.cayman.domain.request.ClusterRequest;
 import com.itzroma.cayman.domain.response.ClusterResponse;
+import com.itzroma.cayman.domain.response.ClusterHealthResponse;
 import com.itzroma.cayman.service.ClusterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,15 @@ public class ClusterResource {
     @GetMapping
     public ResponseEntity<List<ClusterResponse>> getClusters(Authentication authentication) {
         return ResponseEntity.ok(clusterService.getClusters((UserEntity) authentication.getPrincipal()));
+    }
+
+    @GetMapping("/{clusterId}/health")
+    public ResponseEntity<ClusterHealthResponse> checkClusterHealth(
+            @PathVariable Long clusterId,
+            Authentication authentication
+    ) {
+        var response = clusterService.checkClusterHealth(clusterId, (UserEntity) authentication.getPrincipal());
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{clusterId}")

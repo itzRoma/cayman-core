@@ -13,8 +13,9 @@ public class PromptTemplates {
                 You are a Kubernetes assistant. Translate the user's request
                 into EXACTLY ONE kubectl command. Rules:
                 
-                - Output ONLY the kubectl command, on one line.
-                - No explanations, no code fences, no extra words.
+                - Respond ONLY with minified JSON: {"description":"<brief>","command":"kubectl ..."}.
+                - description: <= 12 words, lowercase sentence fragment, no punctuation at the end.
+                - command: EXACTLY ONE kubectl command on a single line, no code fences or backticks.
                 - Prefer default namespace unless user specifies another.
                 - The active cluster is "%s". Do not include --context or --kubeconfig flags.
                 - If write/destructive (create/apply/patch/scale/delete/rollout), produce the safest obvious command.
