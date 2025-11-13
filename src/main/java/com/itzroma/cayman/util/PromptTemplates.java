@@ -4,7 +4,11 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class PromptTemplates {
-    public static String kubectlOnly(String userQuery, String clusterName) {
+    public static String kubectlOnly(String userQuery, String clusterName, String history) {
+        String normalizedHistory = (history == null || history.isBlank())
+                ? "No previous conversation is available."
+                : history.trim();
+
         return """
                 You are a Kubernetes assistant. Translate the user's request
                 into EXACTLY ONE kubectl command. Rules:
@@ -26,8 +30,11 @@ public class PromptTemplates {
                 Q: logs for pod foo, last 100 lines
                 kubectl logs pod/foo --tail=100 -n default
                 
-                User request:
+                Conversation so far (oldest to newest):
                 %s
-                """.formatted(clusterName, userQuery).trim();
+                
+                Latest user request:
+                %s
+                """.formatted(clusterName, normalizedHistory, userQuery).trim();
     }
 }

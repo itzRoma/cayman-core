@@ -19,11 +19,13 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ChatSessionService {
     private static final DateTimeFormatter DEFAULT_NAME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final int PROMPT_HISTORY_LIMIT = 20;
 
     private final ChatSessionRepository chatSessionRepository;
     private final ChatMessageRepository chatMessageRepository;
@@ -78,7 +80,12 @@ public class ChatSessionService {
         userMessage.setContent(question);
         chatMessageRepository.save(userMessage);
 
-        String prompt = PromptTemplates.kubectlOnly(question, session.getCluster().getName());
+        List<ChatMessageEntity> history = chatMessageRepository.findAllBySessionOrderByCreatedAtAsc(session);
+        String prompt = PromptTemplates.kubectlOnly(
+                question,
+                session.getCluster().getName(),
+                buildConversationHistory(history)
+        );
         String command = ollamaClient.generateKubectlCommand(prompt)
                 .replaceAll("^[\\s`]*", "")
                 .replaceAll("[\\s`]*$", "");
@@ -192,5 +199,24 @@ public class ChatSessionService {
             return requestedName.trim();
         }
         return "%s - %s".formatted(cluster.getName(), OffsetDateTime.now().format(DEFAULT_NAME_FORMAT));
+    }
+
+    private String buildConversationHistory(List<ChatMessageEntity> messages) {
+        if (messages.isEmpty()) {
+            return "";
+        }
+        int startIndex = Math.max(0, messages.size() - PROMPT_HISTORY_LIMIT);
+        return messages.subList(startIndex, messages.size()).stream()
+                .map(this::formatHistoryLine)
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String formatHistoryLine(ChatMessageEntity message) {
+        String role = message.getSender() == ChatMessageSender.USER ? "User" : "Assistant";
+        String content = Optional.ofNullable(message.getContent()).map(String::trim).orElse("");
+        if (content.isEmpty()) {
+            content = "(no content)";
+        }
+        return "%s: %s".formatted(role, content);
     }
 }
